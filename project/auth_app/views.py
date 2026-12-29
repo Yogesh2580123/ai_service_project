@@ -11,7 +11,8 @@ from rest_framework.generics import CreateAPIView, GenericAPIView
 from django.contrib.auth import logout
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAuthenticated
-
+from post_app.models import PostModel
+from post_app.serializers import PostSerializer
 
 class UserRegistrationView(CreateAPIView):
     serializer_class = UserSerializer
@@ -27,13 +28,15 @@ class UserLoginView(APIView):
         user = authenticate(username=username, password=password)
         if user is not None:
             refresh = RefreshToken.for_user(user)
-            register_user = UserSerializer(user)
+            post_form = PostModel.objects.all()
+            post_serializer = PostSerializer(post_form, many=True)
             return Response({
                 "refresh": str(refresh),
                 "access": str(refresh.access_token),
                 "user" : user.username,
                 "role" : user.role,
                 "logout_url": request.build_absolute_uri(reverse("user-logout")),
+                "post_data" : post_serializer.data
             })
         return Response({"error": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
    
