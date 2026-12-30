@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
-from post_app.views import PostListCreateView, PostRetrieveUpdateDestroyAPIView
+from post_app.views import PostListCreateView, PostRetrieveUpdateDestroyAPIView, UserPostStatsView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -8,4 +8,5 @@ urlpatterns = [
     path("api-auth/", include("rest_framework.urls")),
     path("posts/", PostListCreateView.as_view(), name="post-list"),
     path("posts/<int:pk>/", PostRetrieveUpdateDestroyAPIView.as_view(), name="post-detail"),
+    path("posts/stats/", UserPostStatsView.as_view(), name="post-stats")
 ]
