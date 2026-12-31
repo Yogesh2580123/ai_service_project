@@ -41,3 +41,10 @@ class UserRoleUpdateSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id', "username", "role"]
         read_only_fields = ["id", "username"]
+
+    def validate(self, data):
+        request = self.context.get("request")
+        new_role = data.get("role")
+        if request and self.instance == request.user and new_role != "super-admin":
+            raise serializers.ValidationError({"role": "You cannot downgrade your own super-admin role."})
+        return data
