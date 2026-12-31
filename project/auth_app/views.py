@@ -1,18 +1,20 @@
 from django.shortcuts import render
 from rest_framework.generics import CreateAPIView
 from rest_framework.response import Response
-from .serializers import UserSerializer, UserLoginSerializer
+from .serializers import UserSerializer, UserLoginSerializer, UserRoleUpdateSerializer
 from rest_framework.views import APIView
 from django.contrib.auth import authenticate
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework import status
-from rest_framework.generics import CreateAPIView, GenericAPIView
+from rest_framework.generics import CreateAPIView, ListAPIView, RetrieveUpdateAPIView
 from django.contrib.auth import logout
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAuthenticated
 from post_app.models import PostModel
 from post_app.serializers import PostSerializer
+from .permissions import IsSuperAdmin
+from .models import User
 
 class UserRegistrationView(CreateAPIView):
     serializer_class = UserSerializer
@@ -28,15 +30,12 @@ class UserLoginView(APIView):
         user = authenticate(username=username, password=password)
         if user is not None:
             refresh = RefreshToken.for_user(user)
-            post_form = PostModel.objects.all()
-            post_serializer = PostSerializer(post_form, many=True)
             return Response({
                 "refresh": str(refresh),
                 "access": str(refresh.access_token),
                 "user" : user.username,
                 "role" : user.role,
                 "logout_url": request.build_absolute_uri(reverse("user-logout")),
-                "post_data" : post_serializer.data
             })
         return Response({"error": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
    
@@ -71,4 +70,17 @@ class UserLogoutView(APIView):
             },
             status=status.HTTP_200_OK,
         )
-    
+
+
+class UserRoleUpdateView(RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserRoleUpdateSerializer
+    permission_classes = [IsSuperAdmin]
+    http_method_names = ["get", "patch"]
+
+
+class UserListAPIView(ListAPIView):
+    queryset = User.objects.all().order_by("id")
+    serializer_class = UserRoleUpdateSerializer
+    permission_classes = [IsSuperAdmin]
+

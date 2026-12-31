@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import PostModel
-from .permissions import IsAdminOrSuperAdmin, UserPostPermission
+from .permissions import IsAdminOrSuperAdmin, UserPostPermission, IsAdminOrSuperAdmin
 from .serializers import PostSerializer
 
 User = get_user_model()
