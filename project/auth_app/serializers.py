@@ -48,3 +48,9 @@ class UserRoleUpdateSerializer(serializers.ModelSerializer):
         if request and self.instance == request.user and new_role != "super-admin":
             raise serializers.ValidationError({"role": "You cannot downgrade your own super-admin role."})
         return data
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "first_name", "last_name", "username", "email", "role"]
+        read_only_fields = ["id", "username", "role"]

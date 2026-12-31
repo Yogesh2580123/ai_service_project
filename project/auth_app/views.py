@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework.generics import CreateAPIView
 from rest_framework.response import Response
-from .serializers import UserSerializer, UserLoginSerializer, UserRoleUpdateSerializer
+from .serializers import UserSerializer, UserLoginSerializer, UserRoleUpdateSerializer, UserProfileSerializer
 from rest_framework.views import APIView
 from django.contrib.auth import authenticate
 from django.urls import reverse
@@ -84,3 +84,9 @@ class UserListAPIView(ListAPIView):
     serializer_class = UserRoleUpdateSerializer
     permission_classes = [IsSuperAdmin]
 
+class UserProfileView(RetrieveUpdateAPIView):
+    serializer_class = UserProfileSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user

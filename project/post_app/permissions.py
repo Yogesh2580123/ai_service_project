@@ -49,3 +49,11 @@ class IsAdminOrSuperAdmin(BasePermission):
 
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated and getattr(request.user, "role", None) in {"admin", "super-admin"})
+
+
+class IsSuperAdmin(BasePermission):
+    message = "only super admin can restore deleted posts"
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticate and getattr(request.user, "role", None)=="super-admin")
+    

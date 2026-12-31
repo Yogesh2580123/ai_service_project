@@ -5,9 +5,9 @@ from rest_framework.exceptions import NotAuthenticated
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from django.shortcuts import get_object_or_404
 from .models import PostModel
-from .permissions import IsAdminOrSuperAdmin, UserPostPermission, IsAdminOrSuperAdmin
+from .permissions import IsAdminOrSuperAdmin, UserPostPermission, IsSuperAdmin
 from .serializers import PostSerializer
 
 User = get_user_model()
@@ -69,3 +69,16 @@ class UserPostStatsView(APIView):
             .order_by("id")
         )
         return Response(list(stats))
+
+
+
+class PostRestoreView(APIView):
+    permission_classes = [IsSuperAdmin]
+
+    def post(self, request, pk):
+        post = get_object_or_404(PostModel, pk=pk)
+        if not post.is_deleted:
+            return Response({"details": "Post is already active."}, status=status.HTTP_400_BAD_REQUEST)
+        post.is_deleted = False 
+        post.save(update_fields=["is_deleted"])
+        return Response({"detail":"Post restored successfully.", "id":post.id}, status=status.HTTP_200_OK)
